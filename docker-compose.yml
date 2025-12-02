@@ -1,0 +1,64 @@
+version: '3.8'
+
+# Docker Compose for AI-Kanban development
+# Usage: docker-compose up -d
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16
+    container_name: ai-kanban-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123
+      POSTGRES_DB: ai_kanban
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Redis (optional - for rate limiting)
+  redis:
+    image: redis:7-alpine
+    container_name: ai-kanban-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Adminer (Database UI - optional)
+  adminer:
+    image: adminer
+    container_name: ai-kanban-adminer
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
+
+volumes:
+  postgres_data:
+  redis_data:
+
+# Usage:
+# 1. Start services: docker-compose up -d
+# 2. Stop services: docker-compose down
+# 3. View logs: docker-compose logs -f
+# 4. Access Adminer: http://localhost:8080
+#    - System: PostgreSQL
+#    - Server: postgres
+#    - Username: postgres
+#    - Password: postgres123
+#    - Database: ai_kanban
